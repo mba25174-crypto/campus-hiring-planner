@@ -1,0 +1,775 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0A1628;--blue:#1A6FE8;--blue-l:#2B87FF;--blue-pale:#E8F1FD;--blue-mid:#D0E4FC;
+  --cyan:#00C2FF;--white:#FFFFFF;--off:#F4F7FD;--border:#D4E2F4;
+  --t1:#0A1628;--t2:#3A5070;--t3:#7A93B4;
+  --green:#0EA96A;--green-bg:#E6F8F1;
+  --amber:#F59E0B;--amber-bg:#FEF3C7;
+  --red:#E53E3E;--red-bg:#FEE8E8;
+  --purple:#7C3AED;--purple-bg:#EDE9FE;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--off)}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--navy);height:52px;position:sticky;top:0;z-index:50}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:32px;height:32px;background:linear-gradient(135deg,var(--blue),var(--cyan));border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff}
+.logo-text{font-size:14px;font-weight:600;color:#fff}
+.logo-text span{color:var(--cyan);font-weight:400}
+.tnav{display:flex;gap:2px}
+.tnav button{padding:6px 14px;border-radius:6px;border:none;font-size:13px;cursor:pointer;background:transparent;color:rgba(255,255,255,.6);transition:all .15s}
+.tnav button.active,.tnav button:hover{background:rgba(255,255,255,.12);color:#fff}
+.notif-btn{position:relative;padding:6px 10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:8px;cursor:pointer;color:rgba(255,255,255,.8)}
+.n-badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:10px;font-weight:700;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center}
+
+/* CAMPUS TABS */
+.campus-bar{display:flex;align-items:center;background:var(--white);border-bottom:2px solid var(--border);padding:0 20px;overflow-x:auto;gap:0;min-height:48px}
+.campus-bar::-webkit-scrollbar{height:3px}
+.ctab{padding:12px 16px;font-size:13px;cursor:pointer;border-bottom:3px solid transparent;color:var(--t2);white-space:nowrap;background:transparent;border-left:none;border-right:none;border-top:none;margin-bottom:-2px;font-weight:500;transition:color .15s;display:flex;align-items:center;gap:7px}
+.ctab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:700}
+.ctab:hover:not(.active){color:var(--navy)}
+.ct-pill{font-size:10px;padding:2px 7px;border-radius:20px;background:var(--blue-pale);color:var(--blue);font-weight:600}
+.bar-btn{margin-left:6px;padding:6px 13px;border:1.5px solid;border-radius:8px;background:transparent;font-size:12px;cursor:pointer;font-weight:500;white-space:nowrap;transition:all .15s}
+.bar-btn.add{border-color:var(--blue);color:var(--blue)}.bar-btn.add:hover{background:var(--blue-pale)}
+.bar-btn.del{border-color:var(--red);color:var(--red)}.bar-btn.del:hover{background:var(--red-bg)}
+
+/* STAGE TABS */
+.stage-bar{display:flex;align-items:center;background:var(--blue-pale);padding:8px 20px;gap:6px;overflow-x:auto;border-bottom:1px solid var(--border);min-height:46px}
+.stage-bar::-webkit-scrollbar{height:3px}
+.stab{padding:5px 13px;font-size:12px;cursor:pointer;border-radius:20px;border:1.5px solid transparent;color:var(--t2);white-space:nowrap;background:transparent;display:flex;align-items:center;gap:5px;font-weight:500;transition:all .15s}
+.stab.active{background:var(--white);border-color:var(--blue);color:var(--blue);font-weight:700;box-shadow:0 1px 4px rgba(26,111,232,.15)}
+.stab:hover:not(.active){background:var(--white)}
+.sdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.add-stage-btn{padding:5px 13px;border:1.5px dashed var(--blue);border-radius:20px;background:transparent;font-size:12px;cursor:pointer;color:var(--blue);font-weight:600}
+.add-stage-btn:hover{background:var(--white)}
+
+/* CONTENT */
+.content{padding:20px;overflow:auto}
+
+/* SUMMARY */
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-bottom:18px}
+.scard{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:12px 12px 0 0}
+.scard.c-blue::before{background:var(--blue)}.scard.c-green::before{background:var(--green)}
+.scard.c-gray::before{background:var(--t3)}.scard.c-amber::before{background:var(--amber)}.scard.c-red::before{background:var(--red)}
+.sv{font-size:24px;font-weight:700;color:var(--navy)}.sl{font-size:11px;color:var(--t3);margin-top:2px;font-weight:500}
+
+/* STAGE CARD */
+.stage-card{background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(26,111,232,.07);margin-bottom:14px}
+.sc-head{padding:16px 20px;background:linear-gradient(135deg,var(--navy) 0%,#1a3a5c 100%);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sc-name{font-size:16px;font-weight:700;color:#fff;margin-bottom:6px}
+.sc-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sc-notes{font-size:12px;color:rgba(255,255,255,.6);margin-top:4px}
+.sc-hr-row{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.hr-chip{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:3px 10px;font-size:11px;color:rgba(255,255,255,.85)}
+.hr-chip-avatar{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));display:inline-flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff}
+.sc-actions{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}
+.sc-btn{padding:6px 12px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;transition:all .15s;white-space:nowrap}
+.sc-btn:hover{background:rgba(255,255,255,.22)}
+.sc-btn.g{background:rgba(14,169,106,.2);border-color:rgba(14,169,106,.5);color:#7FFFD0}
+.sc-btn.r{background:rgba(229,62,62,.2);border-color:rgba(229,62,62,.4);color:#FFC0C0}
+.sc-btn.c{background:rgba(0,194,255,.15);border-color:rgba(0,194,255,.4);color:var(--cyan)}
+.sc-btn.y{background:rgba(245,158,11,.2);border-color:rgba(245,158,11,.4);color:#FDE68A}
+
+/* PILLS */
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.p-high{background:#FEE8E8;color:#C53030}.p-med{background:#FEF3C7;color:#92400E}.p-low{background:#E6F8F1;color:#065F46}
+.p-pending{background:rgba(255,255,255,.15);color:rgba(255,255,255,.8)}
+.p-upcoming{background:rgba(26,111,232,.3);color:#93C5FD}
+.p-done{background:rgba(14,169,106,.3);color:#6EE7B7}
+.p-missed{background:rgba(229,62,62,.3);color:#FCA5A5}
+
+/* FIELDS */
+.fs-title{padding:9px 20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--t3);background:var(--blue-pale);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.fields-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.fc{padding:13px 20px;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.fc:last-child,.fc:nth-child(3n){border-right:none}
+.flbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--t3);margin-bottom:5px}
+.fval{font-size:13px;color:var(--t1);font-weight:500}
+.fval.empty{color:var(--t3);font-style:italic;font-weight:400}
+.rtag{font-size:10px;font-weight:700;color:var(--blue);background:var(--blue-pale);padding:1px 6px;border-radius:4px;margin-right:4px}
+
+/* DRIVE INFO SECTION */
+.drive-info-bar{display:flex;align-items:center;gap:10px;padding:10px 20px;background:var(--white);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.drive-info-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--t2);background:var(--off);padding:4px 10px;border-radius:20px;border:1px solid var(--border)}
+
+/* MODALS */
+.overlay{display:none;position:fixed;inset:0;background:rgba(10,22,40,.55);z-index:200;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--white);border-radius:16px;width:540px;max-width:96vw;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(10,22,40,.35)}
+.modal-head{padding:16px 22px 12px;background:linear-gradient(135deg,var(--navy),#1a3a5c);flex-shrink:0}
+.modal-head h3{font-size:15px;font-weight:700;color:#fff}
+.modal-head p{font-size:12px;color:rgba(255,255,255,.55);margin-top:2px}
+.modal-body{padding:18px 22px;overflow-y:auto;flex:1}
+.modal-foot{padding:12px 22px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;background:var(--white);flex-shrink:0}
+.fg{margin-bottom:13px}
+label.fl{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--t2);margin-bottom:5px}
+input[type=text],input[type=date],select,textarea{width:100%;padding:8px 11px;border:1.5px solid var(--border);border-radius:8px;background:var(--white);font-size:13px;color:var(--t1);font-family:inherit;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+textarea{resize:vertical;min-height:52px}
+.sdiv{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--blue);padding:10px 0 7px;border-bottom:1.5px solid var(--blue-mid);margin-bottom:12px;margin-top:4px}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.round-box{background:var(--off);border-radius:10px;padding:12px 14px;margin-bottom:10px;border:1px solid var(--border)}
+.round-box-title{font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.warn-box{background:var(--amber-bg);color:#92400E;font-size:12px;padding:9px 12px;border-radius:8px;margin-top:6px;border-left:3px solid var(--amber)}
+.btn-p{padding:8px 18px;border-radius:8px;background:var(--blue);color:#fff;border:none;font-size:13px;font-weight:600;cursor:pointer}
+.btn-p:hover{background:var(--blue-l)}
+.btn-s{padding:8px 18px;border-radius:8px;background:transparent;border:1.5px solid var(--border);font-size:13px;font-weight:500;cursor:pointer;color:var(--t2)}
+.btn-s:hover{background:var(--off)}
+.btn-del{padding:8px 18px;border-radius:8px;background:var(--red-bg);border:1.5px solid var(--red);font-size:13px;font-weight:600;cursor:pointer;color:var(--red)}
+
+/* HR chips in modal */
+.hr-select-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.hr-opt{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:20px;border:1.5px solid var(--border);font-size:12px;cursor:pointer;background:var(--white);color:var(--t2);transition:all .15s;user-select:none}
+.hr-opt.sel{background:var(--blue-pale);border-color:var(--blue);color:var(--blue);font-weight:600}
+
+/* NOTIF */
+.notif-panel{position:fixed;top:54px;right:16px;width:310px;max-height:380px;overflow-y:auto;background:var(--white);border:1px solid var(--border);border-radius:14px;z-index:100;display:none;box-shadow:0 8px 30px rgba(10,22,40,.15)}
+.notif-panel.open{display:block}
+.ni-head{padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700;color:var(--navy);background:var(--blue-pale)}
+.ni{padding:10px 16px;border-bottom:1px solid var(--border)}
+.ni:last-child{border-bottom:none}
+.ni-msg{font-size:12px;color:var(--t1);line-height:1.4}
+.ni-ts{font-size:11px;color:var(--t3);margin-top:2px}
+
+/* LOGS */
+.log-table{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.lr{display:grid;grid-template-columns:1.3fr 1fr 1fr .8fr 1.5fr;gap:0;border-bottom:1px solid var(--border);padding:9px 14px;font-size:12px;align-items:center}
+.lr:last-child{border-bottom:none}
+.lr.lh{background:var(--blue-pale);font-weight:700;color:var(--t2);font-size:11px;text-transform:uppercase}
+.la{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.la-Created{background:var(--blue-pale);color:var(--blue)}.la-Updated{background:var(--amber-bg);color:#92400E}
+.la-Done{background:var(--green-bg);color:#065F46}.la-Missed{background:var(--red-bg);color:var(--red)}
+.la-Rescheduled{background:var(--purple-bg);color:var(--purple)}.la-Deleted{background:#F3F4F6;color:#6B7280}
+
+/* SETTINGS */
+.set-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.set-card h3{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:10px}
+.email-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t1);margin-bottom:6px;background:var(--off);padding:7px 10px;border-radius:7px}
+.email-row span{flex:1}
+.email-row button{background:transparent;border:none;color:var(--red);cursor:pointer;font-size:17px}
+.add-row{display:flex;gap:8px;margin-top:10px}
+.add-row input{flex:1}
+
+/* TOAST */
+.toasts{position:fixed;bottom:18px;right:18px;z-index:400;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{background:var(--navy);border-left:3px solid var(--blue);border-radius:8px;padding:10px 16px;font-size:13px;color:#fff;opacity:1;transition:opacity .4s;max-width:300px}
+.toast.out{opacity:0}
+.empty-state{text-align:center;padding:50px 20px;color:var(--t3);font-size:14px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-mark">A</div>
+      <div class="logo-text">Agilisium <span>Campus Hiring Planner</span></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <div class="tnav" id="tnav"></div>
+      <button class="notif-btn" onclick="toggleNotif()" id="notif-btn">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 1.5A4.5 4.5 0 003.5 6v2.5L2 10h12l-1.5-1.5V6A4.5 4.5 0 008 1.5z" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M6.5 13a1.5 1.5 0 003 0" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>
+        <span class="n-badge" id="nbadge" style="display:none">0</span>
+      </button>
+    </div>
+  </div>
+  <div class="campus-bar" id="campus-bar"></div>
+  <div class="stage-bar" id="stage-bar"></div>
+  <div class="content" id="content"></div>
+</div>
+
+<div class="notif-panel" id="notif-panel">
+  <div class="ni-head">Notifications</div>
+  <div id="notif-list"><div class="empty-state" style="padding:18px">No notifications yet</div></div>
+</div>
+
+<div class="overlay" id="stage-overlay">
+  <div class="modal">
+    <div class="modal-head"><h3 id="sm-title">Stage details</h3><p id="sm-sub">Fill in the hiring stage information</p></div>
+    <div class="modal-body">
+      <div class="sdiv">Basic info</div>
+      <div class="fg"><label class="fl">Stage name</label><input type="text" id="sm-name" placeholder="e.g. SRMIST Chennai Drive"/></div>
+      <div class="rg">
+        <div class="fg"><label class="fl">Start date</label><input type="date" id="sm-start"/></div>
+        <div class="fg"><label class="fl">End date</label><input type="date" id="sm-end"/></div>
+      </div>
+      <div class="rg">
+        <div class="fg"><label class="fl">Priority</label>
+          <select id="sm-pri"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select>
+        </div>
+        <div class="fg"><label class="fl">Status</label>
+          <select id="sm-status"><option value="pending">Pending</option><option value="upcoming">Upcoming</option><option value="done">Done</option><option value="missed">Missed</option></select>
+        </div>
+      </div>
+      <div class="fg"><label class="fl">Notes</label><textarea id="sm-notes" placeholder="Additional details..."></textarea></div>
+
+      <div class="sdiv">Assign HRs</div>
+      <div class="fg">
+        <label class="fl">Select HR(s) for this stage</label>
+        <div class="hr-select-grid" id="sm-hr-grid"></div>
+      </div>
+
+      <div class="sdiv">Key dates</div>
+      <div class="rg">
+        <div class="fg"><label class="fl">College reach out</label><input type="date" id="sm-reach"/></div>
+        <div class="fg"><label class="fl">Candidate application</label><input type="date" id="sm-apply"/></div>
+      </div>
+      <div class="fg" style="max-width:260px"><label class="fl">Pre-placement talk</label><input type="date" id="sm-ppt"/></div>
+
+      <div class="sdiv">Interview rounds</div>
+      <div id="rounds-container"></div>
+
+      <div class="sdiv">Outcome</div>
+      <div class="rg">
+        <div class="fg"><label class="fl">Offer issued date</label><input type="date" id="sm-offer"/></div>
+        <div class="fg"><label class="fl">Onboarding date</label><input type="date" id="sm-onboard"/></div>
+      </div>
+
+      <div class="fg" id="sm-reason-grp" style="display:none">
+        <label class="fl">Reason for change (required)</label>
+        <textarea id="sm-reason" placeholder="Why is this being changed?"></textarea>
+      </div>
+      <div id="sm-warn" class="warn-box" style="display:none"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-s" onclick="cancelStageModal()">Cancel</button>
+      <button class="btn-p" onclick="saveStage()">Save stage</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="campus-overlay">
+  <div class="modal" style="width:460px">
+    <div class="modal-head"><h3 id="cm-title">Add campus drive</h3><p>Set up a new college campus drive</p></div>
+    <div class="modal-body">
+      <div class="fg"><label class="fl">College / Campus name</label><input type="text" id="cm-name" placeholder="e.g. Anna University"/></div>
+      <div class="fg"><label class="fl">Drive year</label><input type="text" id="cm-year" placeholder="e.g. 2025–26"/></div>
+      <div class="fg"><label class="fl">Location</label><input type="text" id="cm-loc" placeholder="e.g. Chennai, Tamil Nadu"/></div>
+      <div class="sdiv">Assign HRs to this drive</div>
+      <div class="fg">
+        <label class="fl">Select HR(s)</label>
+        <div class="hr-select-grid" id="cm-hr-grid"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-s" onclick="closeOverlay('campus-overlay')">Cancel</button>
+      <button class="btn-p" onclick="saveCampus()">Save drive</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="del-drive-overlay">
+  <div class="modal" style="width:400px">
+    <div class="modal-head"><h3>Delete drive?</h3><p id="del-drive-sub">This will permanently remove the drive and all its stages.</p></div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--t2);line-height:1.6">All stage data, dates, and audit logs for this drive will be lost. This action cannot be undone.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-s" onclick="closeOverlay('del-drive-overlay')">Cancel</button>
+      <button class="btn-del" onclick="confirmDeleteDrive()">Yes, delete drive</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="rs-overlay">
+  <div class="modal" style="width:460px">
+    <div class="modal-head"><h3 id="rs-title">Reschedule</h3><p>Set a new date to restart the pipeline</p></div>
+    <div class="modal-body">
+      <div class="fg"><label class="fl">New start date</label><input type="date" id="rs-dt"/></div>
+      <div class="fg"><label class="fl">Reason (required)</label><textarea id="rs-reason"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-s" onclick="closeOverlay('rs-overlay')">Cancel</button>
+      <button class="btn-p" onclick="saveReschedule()">Reschedule</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="hr-overlay">
+  <div class="modal" style="width:440px">
+    <div class="modal-head"><h3>Manage HR team</h3><p>Add or remove HR members for the planner</p></div>
+    <div class="modal-body">
+      <div id="hr-list-edit"></div>
+      <div class="add-row" style="margin-top:12px">
+        <input type="text" id="hr-new-name" placeholder="Full name"/>
+        <input type="text" id="hr-new-email" placeholder="email@agilisium.com" style="width:100%"/>
+      </div>
+      <button class="btn-p" style="margin-top:8px;width:100%" onclick="addHRMember()">Add HR member</button>
+    </div>
+    <div class="modal-foot"><button class="btn-s" onclick="closeOverlay('hr-overlay')">Close</button></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+// --- 1. FIREBASE CONFIGURATION ---
+const firebaseConfig = {
+  apiKey: "AIzaSyDNPqOgCHMWA_pfFqOGvPAfw7sO5UzoF-E",
+  authDomain: "agilisium-planner.firebaseapp.com",
+  projectId: "agilisium-planner",
+  storageBucket: "agilisium-planner.firebasestorage.app",
+  messagingSenderId: "694096239765",
+  appId: "1:694096239765:web:b18d13a4ef83eaf28b8f9c",
+  measurementId: "G-J8TXGHDHTS"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// --- 2. LOCAL DATA VARIABLES ---
+let nid=300;
+const uid=()=>'x'+(nid++);
+const blankD=()=>({reach:'',apply:'',ppt:'',l1name:'L1 Round',l1s:'',l1e:'',l2name:'L2 Round',l2s:'',l2e:'',l3name:'L3 Round',l3s:'',l3e:'',l4name:'L4 Round',l4s:'',l4e:'',offer:'',onboard:''});
+
+// Default data (used only if database is completely empty)
+let hrTeam=[
+  {id:'h1',name:'Priya Ramesh',email:'priya.ramesh@agilisium.com'},
+  {id:'h2',name:'Karthik Subramanian',email:'karthik.s@agilisium.com'},
+  {id:'h3',name:'Divya Nair',email:'divya.nair@agilisium.com'},
+  {id:'h4',name:'Arjun Mehta',email:'arjun.mehta@agilisium.com'},
+];
+
+let campuses=[
+  {id:'c1',name:'SRMIST Chennai',year:'2025–26',loc:'Chennai',hrIds:['h1','h2'],stages:[
+    {id:'s1',name:'SRMIST Chennai Drive',color:'#1A6FE8',priority:'high',status:'upcoming',notes:'Main batch hiring',
+     startDate:'2025-06-01',endDate:'2025-07-18',hrIds:['h1'],
+     dates:{reach:'2025-06-01',apply:'2025-06-20',ppt:'2025-06-25',
+            l1name:'Technical Interview',l1s:'2025-07-01',l1e:'2025-07-03',
+            l2name:'System Design',l2s:'2025-07-05',l2e:'2025-07-06',
+            l3name:'Managerial Round',l3s:'2025-07-08',l3e:'2025-07-09',
+            l4name:'Executive Round',l4s:'',l4e:'',
+            offer:'2025-07-18',onboard:'2025-08-01'}},
+  ]}
+];
+
+let logs=[],notifications=[],emails=['hr-lead@agilisium.com','talent@agilisium.com'];
+let view='campuses',activeCampus='c1',activeStage='s1';
+let editStageId=null,isNew=false,rsId=null,delDriveId=null;
+let notifOpen=false;
+
+// --- 3. DATABASE FUNCTIONS ---
+// This function sends your current data to the cloud
+async function saveToCloud() {
+  try {
+    await setDoc(doc(db, "plannerData", "mainData"), {
+      campuses: campuses,
+      logs: logs,
+      hrTeam: hrTeam,
+      emails: emails
+    });
+  } catch (e) {
+    console.error("Error saving document: ", e);
+    showToast("Error saving to cloud!");
+  }
+}
+
+// Real-Time Listener: Automatically pulls data and updates the screen
+onSnapshot(doc(db, "plannerData", "mainData"), (docSnap) => {
+  if (docSnap.exists()) {
+    const data = docSnap.data();
+    campuses = data.campuses || [];
+    logs = data.logs || [];
+    hrTeam = data.hrTeam || [];
+    emails = data.emails || [];
+    render(); // Redraw the screen immediately with the new cloud data!
+  } else {
+    // If it's the very first time using this, save the default demo data to the cloud
+    saveToCloud();
+  }
+});
+
+
+// --- 4. CORE APP LOGIC ---
+const getCampus=id=>campuses.find(c=>c.id===id);
+const getStage=(cid,sid)=>getCampus(cid)?.stages.find(s=>s.id===sid);
+function getStageAny(sid){for(const c of campuses){const s=c.stages.find(s=>s.id===sid);if(s)return{s,c}}return null}
+const fmtDate=d=>{if(!d)return null;try{return new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}catch{return d}};
+const getHR=id=>hrTeam.find(h=>h.id===id);
+const initials=name=>name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+
+function addLog(action,campus,stage,reason=''){logs.unshift({ts:new Date().toLocaleString(),action,campus,stage,reason})}
+function addNotif(msg){notifications.unshift({msg,ts:new Date().toLocaleTimeString()});updateBadge();renderNotifs();showToast(msg);tryDesktop(msg)}
+function tryDesktop(m){if(typeof Notification!=='undefined'){Notification.permission==='granted'?new Notification('Agilisium Hiring',{body:m}):Notification.permission!=='denied'&&Notification.requestPermission().then(p=>p==='granted'&&new Notification('Agilisium Hiring',{body:m}))}}
+function updateBadge(){const b=document.getElementById('nbadge');notifications.length?(b.style.display='flex',b.textContent=Math.min(notifications.length,99)):b.style.display='none'}
+function renderNotifs(){const el=document.getElementById('notif-list');el.innerHTML=notifications.length?notifications.slice(0,20).map(n=>`<div class="ni"><div class="ni-msg">${n.msg}</div><div class="ni-ts">${n.ts}</div></div>`).join(''):'<div style="padding:18px;text-align:center;font-size:13px;color:var(--t3)">No notifications yet</div>'}
+function showToast(msg){const st=document.getElementById('toasts');const t=document.createElement('div');t.className='toast';t.textContent=msg;st.appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),400)},3200)}
+function closeOverlay(id){document.getElementById(id).classList.remove('open')}
+
+function render(){
+  document.getElementById('tnav').innerHTML=['campuses','logs','settings'].map(v=>`<button class="${view===v?'active':''}" onclick="setView('${v}')">${v==='campuses'?'Drives':v[0].toUpperCase()+v.slice(1)}</button>`).join('');
+  const cb=document.getElementById('campus-bar'),sb=document.getElementById('stage-bar');
+  if(view!=='campuses'){cb.style.display='none';sb.style.display='none';}
+  else{
+    cb.style.display='flex';
+    const campus=getCampus(activeCampus);
+    cb.innerHTML=campuses.map(c=>{
+      const tot=c.stages.length,done=c.stages.filter(s=>s.status==='done').length;
+      return`<button class="ctab ${activeCampus===c.id?'active':''}" onclick="selectCampus('${c.id}')">${c.name}<span class="ct-pill">${done}/${tot}</span></button>`
+    }).join('')
+    +`<button class="bar-btn add" onclick="openAddCampus()">+ Add drive</button>`
+    +(campus?`<button class="bar-btn del" onclick="promptDeleteDrive('${activeCampus}')">✕ Delete drive</button>`:'');
+
+    if(campus&&campus.stages.length){
+      sb.style.display='flex';
+      sb.innerHTML=campus.stages.map(s=>`<button class="stab ${activeStage===s.id?'active':''}" onclick="selectStage('${s.id}')"><span class="sdot" style="background:${s.color}"></span>${s.name}${s.status==='missed'?'<span style="background:var(--red-bg);color:var(--red);font-size:10px;padding:0 5px;border-radius:20px;font-weight:700">!</span>':''}</button>`).join('')
+      +`<button class="add-stage-btn" onclick="openAddStage()">+ Stage</button>`;
+    } else {sb.style.display=campus?'flex':'none';if(campus)sb.innerHTML=`<button class="add-stage-btn" onclick="openAddStage()">+ Add first stage</button>`;}
+  }
+
+  const c=document.getElementById('content');
+  if(view==='logs')c.innerHTML=renderLogs();
+  else if(view==='settings')c.innerHTML=renderSettings();
+  else c.innerHTML=renderDrive();
+}
+
+function renderDrive(){
+  const campus=getCampus(activeCampus);
+  if(!campus)return`<div class="empty-state">No campus drives yet. Click "+ Add drive".</div>`;
+  const stage=getStage(activeCampus,activeStage);
+  if(!stage){
+    if(!campus.stages.length)return`<div class="empty-state">No stages yet. Click "+ Add first stage" above.</div>`;
+    return`<div class="empty-state">Select a stage above.</div>`;
+  }
+  const all=campus.stages;
+  const tot=all.length,done=all.filter(s=>s.status==='done').length,upcoming=all.filter(s=>s.status==='upcoming').length,pending=all.filter(s=>s.status==='pending').length,missed=all.filter(s=>s.status==='missed').length;
+
+  const priC={high:'p-high',medium:'p-med',low:'p-low'};
+  const stC={pending:'p-pending',upcoming:'p-upcoming',done:'p-done',missed:'p-missed'};
+  const d=stage.dates||blankD();
+
+  const stageHRs=(stage.hrIds||[]).map(id=>getHR(id)).filter(Boolean);
+  const driveHRs=(campus.hrIds||[]).map(id=>getHR(id)).filter(Boolean);
+  const hrChips=stageHRs.map(h=>`<div class="hr-chip"><div class="hr-chip-avatar">${initials(h.name)}</div>${h.name}</div>`).join('');
+
+  function fc(lbl,val){return`<div class="fc"><div class="flbl">${lbl}</div><div class="fval ${val?'':'empty'}">${val||'Not set'}</div></div>`}
+  function rc(lbl,name,s,e){const rn=name&&name!==lbl?name:lbl;const hs=fmtDate(s),he=fmtDate(e);return`<div class="fc"><div class="flbl">${rn}</div><div class="fval">${hs||he?`<div style="margin-bottom:3px"><span class="rtag">START</span>${hs||'—'}</div><div><span class="rtag">END</span>${he||'—'}</div>`:`<span class="empty">Not set</span>`}</div></div>`}
+
+  return`
+  <div class="summary">
+    <div class="scard c-blue"><div class="sv">${tot}</div><div class="sl">Stages</div></div>
+    <div class="scard c-green"><div class="sv" style="color:var(--green)">${done}</div><div class="sl">Done</div></div>
+    <div class="scard c-gray"><div class="sv" style="color:var(--t3)">${pending}</div><div class="sl">Pending</div></div>
+    <div class="scard c-amber"><div class="sv" style="color:var(--blue)">${upcoming}</div><div class="sl">Upcoming</div></div>
+    <div class="scard c-red"><div class="sv" style="color:var(--red)">${missed}</div><div class="sl">Missed</div></div>
+  </div>
+  <div class="stage-card">
+    <div class="sc-head">
+      <div style="flex:1">
+        <div class="sc-name">${stage.name}</div>
+        <div class="sc-meta">
+          <span class="pill ${priC[stage.priority]||'p-med'}">${stage.priority[0].toUpperCase()+stage.priority.slice(1)}</span>
+          <span class="pill ${stC[stage.status]||'p-pending'}">${stage.status[0].toUpperCase()+stage.status.slice(1)}</span>
+          ${stage.startDate?`<span style="font-size:12px;color:rgba(255,255,255,.6)">${fmtDate(stage.startDate)}${stage.endDate?' → '+fmtDate(stage.endDate):''}</span>`:''}
+        </div>
+        ${stageHRs.length?`<div class="sc-hr-row">${hrChips}</div>`:''}
+        ${stage.notes?`<div class="sc-notes">${stage.notes}</div>`:''}
+      </div>
+      <div class="sc-actions">
+        <button class="sc-btn c" onclick="testReminder()">🔔 Remind</button>
+        ${stage.status==='upcoming'?`<button class="sc-btn g" onclick="quickStatus('${stage.id}','done')">✓ Done</button><button class="sc-btn r" onclick="quickStatus('${stage.id}','missed')">✗ Missed</button>`:''}
+        ${stage.status==='done'?`<button class="sc-btn" onclick="quickStatus('${stage.id}','upcoming')">↩ Reopen</button>`:''}
+        ${stage.status==='missed'?`<button class="sc-btn y" onclick="openReschedule('${stage.id}')">↻ Reschedule</button>`:''}
+        <button class="sc-btn" onclick="openEditStage('${stage.id}')">✎ Edit</button>
+        <button class="sc-btn r" onclick="deleteStage('${stage.id}')">🗑 Delete</button>
+      </div>
+    </div>
+    <div>
+      <div class="fs-title">Key dates</div>
+      <div class="fields-grid">
+        ${fc('College Reach Out',fmtDate(d.reach))}
+        ${fc('Candidate Application',fmtDate(d.apply))}
+        ${fc('Pre-Placement Talk',fmtDate(d.ppt))}
+      </div>
+      <div class="fs-title">Interview rounds</div>
+      <div class="fields-grid">
+        ${rc('L1',d.l1name,d.l1s,d.l1e)}
+        ${rc('L2',d.l2name,d.l2s,d.l2e)}
+        ${rc('L3',d.l3name,d.l3s,d.l3e)}
+        ${rc('L4',d.l4name,d.l4s,d.l4e)}
+      </div>
+      <div class="fs-title">Outcome</div>
+      <div class="fields-grid">
+        ${fc('Offer Issued',fmtDate(d.offer))}
+        ${fc('Onboarding',fmtDate(d.onboard))}
+      </div>
+      <div class="fs-title">Drive HRs</div>
+      <div style="padding:12px 20px;display:flex;gap:8px;flex-wrap:wrap">
+        ${driveHRs.length?driveHRs.map(h=>`<div class="hr-chip" style="background:var(--blue-pale);border-color:var(--blue-mid);color:var(--blue)"><div class="hr-chip-avatar">${initials(h.name)}</div>${h.name} <span style="color:var(--t3);font-size:10px">${h.email}</span></div>`).join(''):'<span style="font-size:13px;color:var(--t3);font-style:italic">No HRs assigned to this drive</span>'}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderLogs(){
+  const rows=logs.length?logs.map(l=>`<div class="lr"><div style="color:var(--t3)">${l.ts}</div><div style="font-weight:500">${l.campus}</div><div style="color:var(--t2)">${l.stage}</div><div><span class="la la-${l.action}">${l.action}</span></div><div style="color:var(--t2)">${l.reason||'—'}</div></div>`).join('')
+  :`<div style="padding:24px;text-align:center;font-size:13px;color:var(--t3)">No logs yet.</div>`;
+  return`<div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><h2 style="font-size:16px;font-weight:700;color:var(--navy)">Audit trail & logs</h2></div>
+  <div class="log-table"><div class="lr lh"><div>Timestamp</div><div>Campus</div><div>Stage</div><div>Action</div><div>Reason</div></div>${rows}</div></div>`;
+}
+
+function renderSettings(){
+  return`<div><h2 style="font-size:16px;font-weight:700;color:var(--navy);margin-bottom:16px">Settings</h2>
+  <div class="set-card">
+    <h3>HR team <button class="btn-p" style="padding:4px 12px;font-size:12px;margin-left:10px" onclick="openHRModal()">Manage HRs</button></h3>
+    <p style="font-size:12px;color:var(--t3);margin-bottom:12px">All registered HR members. Assign them per drive or per stage.</p>
+    ${hrTeam.map(h=>`<div class="email-row"><div class="hr-chip-avatar" style="width:28px;height:28px;font-size:11px">${initials(h.name)}</div><span><strong>${h.name}</strong><br><span style="font-size:11px;color:var(--t3)">${h.email}</span></span></div>`).join('')}
+  </div>
+  <div class="set-card">
+    <h3>Reminder email list</h3>
+    <p style="font-size:12px;color:var(--t3);margin-bottom:12px">Reminders are also sent to these addresses.</p>
+    ${emails.map((e,i)=>`<div class="email-row"><span>${e}</span><button onclick="removeEmail(${i})">&times;</button></div>`).join('')}
+    <div class="add-row"><input type="text" id="new-email" placeholder="Add email..."/><button class="btn-p" style="padding:8px 14px;white-space:nowrap" onclick="addEmail()">Add</button></div>
+  </div>
+  <div class="set-card">
+    <h3>Reminder triggers</h3>
+    <p style="font-size:13px;color:var(--t2);line-height:1.7">Reminders fire at <strong>2 days</strong>, <strong>1 day</strong>, <strong>2 hours</strong>, and <strong>15 minutes</strong> before the reach-out date of each stage. Use "🔔 Remind" on any stage card to preview a notification.</p>
+  </div></div>`;
+}
+
+function setView(v){view=v;render()}
+function selectCampus(cid){activeCampus=cid;activeStage=getCampus(cid)?.stages[0]?.id||null;render()}
+function selectStage(sid){activeStage=sid;render()}
+
+function openAddCampus(){
+  ['cm-name','cm-year','cm-loc'].forEach(id=>document.getElementById(id).value='');
+  renderHRGrid('cm-hr-grid',[]);
+  document.getElementById('cm-title').textContent='Add campus drive';
+  document.getElementById('campus-overlay').classList.add('open');
+}
+function saveCampus(){
+  const name=document.getElementById('cm-name').value.trim();
+  if(!name){showToast('Enter a campus name');return}
+  const year=document.getElementById('cm-year').value.trim()||'2025–26';
+  const loc=document.getElementById('cm-loc').value.trim();
+  const hrIds=getSelectedHRs('cm-hr-grid');
+  const id=uid(),sid=uid();
+  const col=['#1A6FE8','#0EA96A','#7C3AED','#F59E0B','#E53E3E','#00C2FF'][campuses.length%6];
+  campuses.push({id,name,year,loc,hrIds,stages:[{id:sid,name:name+' Drive',color:col,priority:'medium',status:'pending',notes:'',startDate:'',endDate:'',hrIds:[...hrIds],dates:blankD()}]});
+  activeCampus=id;activeStage=sid;
+  addLog('Created',name,'Campus drive added');
+  closeOverlay('campus-overlay'); render(); saveToCloud(); showToast('Drive added: '+name);
+}
+
+function promptDeleteDrive(cid){
+  delDriveId=cid;
+  const c=getCampus(cid);
+  document.getElementById('del-drive-sub').textContent=`"${c?.name}" and all its stages will be permanently deleted.`;
+  document.getElementById('del-drive-overlay').classList.add('open');
+}
+function confirmDeleteDrive(){
+  const c=getCampus(delDriveId);if(!c)return;
+  addLog('Deleted',c.name,'Drive deleted');
+  campuses=campuses.filter(x=>x.id!==delDriveId);
+  activeCampus=campuses[0]?.id||null;
+  activeStage=campuses[0]?.stages[0]?.id||null;
+  closeOverlay('del-drive-overlay'); render(); saveToCloud(); showToast('Drive deleted');
+}
+
+function openAddStage(){
+  const campus=getCampus(activeCampus);if(!campus)return;
+  isNew=true;editStageId=null;
+  document.getElementById('sm-title').textContent='Add new stage';
+  document.getElementById('sm-sub').textContent='Fill in the details for the new hiring stage';
+  ['sm-name','sm-start','sm-end','sm-notes','sm-reach','sm-apply','sm-ppt','sm-offer','sm-onboard','sm-reason'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  document.getElementById('sm-pri').value='medium';
+  document.getElementById('sm-status').value='upcoming';
+  document.getElementById('sm-reason-grp').style.display='none';
+  document.getElementById('sm-warn').style.display='none';
+  renderHRGrid('sm-hr-grid',[]);
+  renderRounds([{name:'L1 Round',s:'',e:''},{name:'L2 Round',s:'',e:''},{name:'L3 Round',s:'',e:''},{name:'L4 Round',s:'',e:''}]);
+  document.getElementById('stage-overlay').classList.add('open');
+}
+
+function openEditStage(sid){
+  const res=getStageAny(sid);if(!res)return;
+  const{s}=res;
+  isNew=false;editStageId=sid;
+  document.getElementById('sm-title').textContent='Edit stage';
+  document.getElementById('sm-sub').textContent='Update the details below';
+  document.getElementById('sm-name').value=s.name;
+  document.getElementById('sm-start').value=s.startDate||'';
+  document.getElementById('sm-end').value=s.endDate||'';
+  document.getElementById('sm-pri').value=s.priority;
+  document.getElementById('sm-status').value=s.status;
+  document.getElementById('sm-notes').value=s.notes||'';
+  const d=s.dates||blankD();
+  document.getElementById('sm-reach').value=d.reach||'';
+  document.getElementById('sm-apply').value=d.apply||'';
+  document.getElementById('sm-ppt').value=d.ppt||'';
+  document.getElementById('sm-offer').value=d.offer||'';
+  document.getElementById('sm-onboard').value=d.onboard||'';
+  document.getElementById('sm-reason-grp').style.display='block';
+  document.getElementById('sm-reason').value='';
+  document.getElementById('sm-warn').style.display='none';
+  renderHRGrid('sm-hr-grid',s.hrIds||[]);
+  renderRounds([
+    {name:d.l1name||'L1 Round',s:d.l1s,e:d.l1e},
+    {name:d.l2name||'L2 Round',s:d.l2s,e:d.l2e},
+    {name:d.l3name||'L3 Round',s:d.l3s,e:d.l3e},
+    {name:d.l4name||'L4 Round',s:d.l4s,e:d.l4e},
+  ]);
+  document.getElementById('stage-overlay').classList.add('open');
+}
+
+function renderRounds(rounds){
+  document.getElementById('rounds-container').innerHTML=rounds.map((r,i)=>`
+  <div class="round-box">
+    <div class="round-box-title">L${i+1} Round</div>
+    <div class="fg"><label class="fl">Round name</label><input type="text" id="r${i}name" value="${r.name||''}" placeholder="e.g. Technical Interview"/></div>
+    <div class="rg">
+      <div class="fg" style="margin-bottom:0"><label class="fl">Start date</label><input type="date" id="r${i}s" value="${r.s||''}"/></div>
+      <div class="fg" style="margin-bottom:0"><label class="fl">End date</label><input type="date" id="r${i}e" value="${r.e||''}"/></div>
+    </div>
+  </div>`).join('');
+}
+
+function renderHRGrid(containerId, selectedIds){
+  const el=document.getElementById(containerId);if(!el)return;
+  el.innerHTML=hrTeam.map(h=>`<div class="hr-opt ${selectedIds.includes(h.id)?'sel':''}" onclick="toggleHR(this,'${h.id}','${containerId}')"><div class="hr-chip-avatar">${initials(h.name)}</div>${h.name}</div>`).join('');
+}
+function toggleHR(el,id,containerId){el.classList.toggle('sel')}
+function getSelectedHRs(containerId){return [...document.querySelectorAll(`#${containerId} .hr-opt.sel`)].map(el=>el.getAttribute('onclick').match(/'(h\d+)'/)[1])}
+function cancelStageModal(){closeOverlay('stage-overlay');}
+
+function saveStage(){
+  const name=document.getElementById('sm-name').value.trim();
+  if(!name){showToast('Stage name is required');return}
+  const reason=document.getElementById('sm-reason').value.trim();
+  if(!isNew&&!reason){showToast('Reason for change is required');return}
+  const campus=getCampus(activeCampus);if(!campus)return;
+
+  const ppt=document.getElementById('sm-ppt').value;
+  const l1s=document.getElementById('r0s').value;
+  const ww=document.getElementById('sm-warn');
+  if(ppt&&l1s&&new Date(l1s)<new Date(ppt)){ww.textContent='Warning: L1 round starts before Pre-Placement Talk.';ww.style.display='block';}
+  else ww.style.display='none';
+
+  const hrIds=getSelectedHRs('sm-hr-grid');
+  const stageData={
+    name,priority:document.getElementById('sm-pri').value,status:document.getElementById('sm-status').value,
+    notes:document.getElementById('sm-notes').value.trim(),
+    startDate:document.getElementById('sm-start').value,endDate:document.getElementById('sm-end').value,
+    hrIds,
+    dates:{
+      reach:document.getElementById('sm-reach').value,apply:document.getElementById('sm-apply').value,ppt:document.getElementById('sm-ppt').value,
+      l1name:document.getElementById('r0name').value||'L1 Round',l1s:document.getElementById('r0s').value,l1e:document.getElementById('r0e').value,
+      l2name:document.getElementById('r1name').value||'L2 Round',l2s:document.getElementById('r1s').value,l2e:document.getElementById('r1e').value,
+      l3name:document.getElementById('r2name').value||'L3 Round',l3s:document.getElementById('r2s').value,l3e:document.getElementById('r2e').value,
+      l4name:document.getElementById('r3name').value||'L4 Round',l4s:document.getElementById('r3s').value,l4e:document.getElementById('r3e').value,
+      offer:document.getElementById('sm-offer').value,onboard:document.getElementById('sm-onboard').value,
+    }
+  };
+
+  if(isNew){
+    const colors=['#1A6FE8','#0EA96A','#7C3AED','#F59E0B','#E53E3E','#00C2FF'];
+    const id=uid();
+    campus.stages.push({id,color:colors[campus.stages.length%6],...stageData});
+    activeStage=id;
+    addLog('Created',campus.name,name);
+    showToast('Stage added: '+name);
+  } else {
+    const s=campus.stages.find(x=>x.id===editStageId);
+    if(s){Object.assign(s,stageData);addLog('Updated',campus.name,name,reason);showToast('Stage updated');}
+  }
+  closeOverlay('stage-overlay'); render(); saveToCloud();
+}
+
+function deleteStage(sid){
+  const res=getStageAny(sid);if(!res)return;
+  const{s,c}=res;
+  c.stages=c.stages.filter(x=>x.id!==sid);
+  addLog('Deleted',c.name,s.name);
+  activeStage=c.stages[0]?.id||null;
+  showToast('Stage deleted'); render(); saveToCloud();
+}
+
+function quickStatus(sid,status){
+  const res=getStageAny(sid);if(!res)return;
+  const{s,c}=res;s.status=status;
+  addLog(status[0].toUpperCase()+status.slice(1),c.name,s.name);
+  if(status==='missed')addNotif(`Missed: "${s.name}" — ${c.name}`);
+  else showToast(s.name+' marked '+status);
+  render(); saveToCloud();
+}
+
+function openReschedule(sid){
+  rsId=sid;
+  const res=getStageAny(sid);if(!res)return;
+  document.getElementById('rs-title').textContent='Reschedule: '+res.s.name;
+  document.getElementById('rs-dt').value='';document.getElementById('rs-reason').value='';
+  document.getElementById('rs-overlay').classList.add('open');
+}
+function saveReschedule(){
+  const dt=document.getElementById('rs-dt').value,reason=document.getElementById('rs-reason').value.trim();
+  if(!dt){showToast('Pick a new date');return}if(!reason){showToast('Reason is required');return}
+  const res=getStageAny(rsId);if(!res)return;
+  const{s,c}=res;s.dates.reach=dt;s.startDate=dt;s.status='upcoming';
+  addLog('Rescheduled',c.name,s.name,reason); closeOverlay('rs-overlay'); render(); saveToCloud(); showToast('Stage rescheduled');
+}
+
+function openHRModal(){
+  renderHRList();
+  document.getElementById('hr-overlay').classList.add('open');
+}
+function renderHRList(){
+  document.getElementById('hr-list-edit').innerHTML=hrTeam.map((h,i)=>`<div class="email-row"><div class="hr-chip-avatar" style="width:28px;height:28px;font-size:11px">${initials(h.name)}</div><span><strong>${h.name}</strong><br><span style="font-size:11px;color:var(--t3)">${h.email}</span></span><button onclick="removeHR('${h.id}')">&times;</button></div>`).join('');
+}
+function removeHR(id){hrTeam=hrTeam.filter(h=>h.id!==id);renderHRList(); saveToCloud(); showToast('HR removed')}
+function addHRMember(){
+  const name=document.getElementById('hr-new-name').value.trim(),email=document.getElementById('hr-new-email').value.trim();
+  if(!name||!email){showToast('Enter name and email');return}
+  hrTeam.push({id:uid(),name,email});
+  document.getElementById('hr-new-name').value='';document.getElementById('hr-new-email').value='';
+  renderHRList(); saveToCloud(); showToast('HR added: '+name);
+}
+
+function testReminder(){
+  const campus=getCampus(activeCampus),stage=getStage(activeCampus,activeStage);
+  if(!stage)return;
+  addNotif(`Reminder: "${stage.name}" — ${campus?.name} · Reach out: ${fmtDate(stage.dates?.reach)||'TBD'}`);
+}
+
+function toggleNotif(){notifOpen=!notifOpen;document.getElementById('notif-panel').classList.toggle('open',notifOpen)}
+document.addEventListener('click',e=>{if(!e.target.closest('#notif-panel')&&!e.target.closest('#notif-btn')){notifOpen=false;document.getElementById('notif-panel').classList.remove('open')}});
+
+function removeEmail(i){emails.splice(i,1); render(); saveToCloud();}
+function addEmail(){const v=document.getElementById('new-email').value.trim();if(v&&v.includes('@')){emails.push(v); render(); saveToCloud(); showToast('Email added')}else showToast('Enter a valid email')}
+
+// Make functions accessible from HTML elements since we use type="module"
+window.toggleNotif = toggleNotif; window.setView = setView; window.selectCampus = selectCampus;
+window.selectStage = selectStage; window.openAddCampus = openAddCampus; window.saveCampus = saveCampus;
+window.promptDeleteDrive = promptDeleteDrive; window.confirmDeleteDrive = confirmDeleteDrive;
+window.openAddStage = openAddStage; window.openEditStage = openEditStage; window.cancelStageModal = cancelStageModal;
+window.saveStage = saveStage; window.deleteStage = deleteStage; window.quickStatus = quickStatus;
+window.openReschedule = openReschedule; window.saveReschedule = saveReschedule; window.openHRModal = openHRModal;
+window.removeHR = removeHR; window.addHRMember = addHRMember; window.testReminder = testReminder;
+window.removeEmail = removeEmail; window.addEmail = addEmail; window.closeOverlay = closeOverlay;
+window.toggleHR = toggleHR;
+
+setInterval(()=>{
+  const now=new Date();
+  for(const c of campuses)for(const s of c.stages){
+    if(s.status!=='upcoming'||!s.dates?.reach)continue;
+    const diff=(new Date(s.dates.reach)-now)/60000;
+    if(diff>0){
+      if(Math.abs(diff-2880)<.5)addNotif(`2 days before reach out: "${s.name}" (${c.name})`);
+      else if(Math.abs(diff-1440)<.5)addNotif(`1 day before: "${s.name}" (${c.name})`);
+      else if(Math.abs(diff-120)<.5)addNotif(`2 hours before: "${s.name}" (${c.name})`);
+      else if(Math.abs(diff-15)<.5)addNotif(`15 min before: "${s.name}" (${c.name})`);
+    }
+  }
+},30000);
+
+render();
+</script>
+</body>
+</html>
